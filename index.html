@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <title>Instalação do Docker no WSL2 - Atualizado 2026</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:400,700" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Source+Code+Pro" rel="stylesheet">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+
+    <style>
+        body { font-family: 'Source Sans Pro', sans-serif; }
+        pre { font-family: 'Source Code Pro', monospace; }
+        h1, h2, h3 { margin-top: 30px; }
+        hr { margin: 40px 0; }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>Instalação do Docker no WSL2</h1>
+<h3>Guia Atualizado - 2026</h3>
+<hr>
+
+<h2>1. Instalar e Atualizar o WSL (Obrigatoriamente versão 2)</h2>
+
+<p>No PowerShell (Executar como Administrador):</p>
+
+<h3>Instalar o WSL</h3>
+
+<pre><code>wsl --install</code></pre>
+
+<h3>Atualizar o WSL (evita kernel antigo)</h3>
+
+<pre><code>wsl --update</code></pre>
+
+<h3>Definir WSL2 como padrão</h3>
+
+<pre><code>wsl --set-default-version 2</code></pre>
+
+<h3>Verificar versão instalada</h3>
+
+<pre><code>wsl -l -v</code></pre>
+
+<p>O resultado deve mostrar:</p>
+
+<pre><code>Ubuntu    Running    2</code></pre>
+
+<div class="alert alert-danger">
+<strong>IMPORTANTE:</strong><br>
+Se estiver como versão 1, converta manualmente:
+<pre><code>wsl --set-version Ubuntu 2</code></pre>
+Docker NÃO funciona corretamente no WSL1.
+</div>
+
+<hr>
+
+<h2>2. Habilitar systemd no WSL</h2>
+
+<p>Abra o Ubuntu instalado e edite:</p>
+
+<pre><code>sudo nano /etc/wsl.conf</code></pre>
+
+<p>Adicione:</p>
+
+<pre><code>[boot]
+systemd=true</code></pre>
+
+<p>No PowerShell execute:</p>
+
+<pre><code>wsl --shutdown</code></pre>
+
+<p>Abra novamente o Ubuntu.</p>
+
+<hr>
+
+<h2>3. Atualizar o Sistema</h2>
+
+<pre><code>sudo apt update && sudo apt upgrade -y</code></pre>
+
+<hr>
+
+<h2>4. Instalar o Docker Engine (Método Oficial)</h2>
+
+<h3>Remover versões antigas</h3>
+
+<pre><code>sudo apt remove docker docker-engine docker.io containerd runc</code></pre>
+
+<h3>Instalar dependências</h3>
+
+<pre><code>sudo apt install ca-certificates curl gnupg -y</code></pre>
+
+<h3>Adicionar chave oficial</h3>
+
+<pre><code>sudo install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | \
+sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg</code></pre>
+
+<h3>Adicionar repositório</h3>
+
+<pre><code>echo \
+"deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] \
+https://download.docker.com/linux/ubuntu \
+$(. /etc/os-release && echo $VERSION_CODENAME) stable" | \
+sudo tee /etc/apt/sources.list.d/docker.list > /dev/null</code></pre>
+
+<h3>Instalar Docker</h3>
+
+<pre><code>sudo apt update
+sudo apt install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin -y</code></pre>
+
+<hr>
+
+<h2>5. Habilitar e iniciar o Docker</h2>
+
+<pre><code>sudo systemctl enable docker
+sudo systemctl start docker</code></pre>
+
+<p>Verificar:</p>
+
+<pre><code>sudo systemctl status docker</code></pre>
+
+<hr>
+
+<h2>6. Permitir uso sem sudo</h2>
+
+<pre><code>sudo usermod -aG docker $USER</code></pre>
+
+<p>Reiniciar o WSL:</p>
+
+<pre><code>wsl --shutdown</code></pre>
+
+<p>Abrir novamente o Ubuntu.</p>
+
+<hr>
+
+<h2>7. Teste Final</h2>
+
+<pre><code>docker run hello-world</code></pre>
+
+<p>Se aparecer:</p>
+
+<pre><code>Hello from Docker!</code></pre>
+
+<p>A instalação foi concluída com sucesso.</p>
+
+<hr>
+
+<h3>Observações Técnicas</h3>
+
+<ul>
+<li>Docker exige WSL2 (kernel Linux real).</li>
+<li>WSL1 não suporta recursos necessários como namespaces completos.</li>
+<li>Docker Compose usa o comando: <code>docker compose</code>.</li>
+<li>Não é necessário instalar Docker Desktop.</li>
+</ul>
+
+<hr>
+
+<p><strong>FATEC Campinas</strong><br>
+Desenvolvimento Web</p>
+<p><strong> Professor:</strong> Ed Robson Silva Araujo </p>
+
+</div>
+</body>
+</html>
